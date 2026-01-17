@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>情報処理検定3級 完全対策（完全版）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{font-family:sans-serif;background:#f2f2f2;margin:0;padding:10px}
+h1,h2{text-align:center}
+.card{background:#fff;padding:15px;border-radius:12px;margin-bottom:12px}
+.choice{border:1px solid #ccc;border-radius:8px;padding:10px;margin-top:8px}
+.choice.correct{border-color:#2ecc71;background:#eaffea}
+.choice.wrong{border-color:#e74c3c;background:#ffecec}
+.explain{font-size:14px;background:#f9f9f9;padding:10px;border-radius:8px;margin-top:10px}
+button{width:100%;padding:14px;font-size:16px;margin-top:10px}
+.flex{display:flex;gap:10px}
+.flex button{flex:1}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>情報処理検定3級 完全対策</h1>
+<div id="app"></div>
+<script>
+/* ================== 問題データ ================== */
+// === 模擬試験A（15問・固定） ===
+const examA = [
+  {q:"キーボードはどの装置に分類されるか。",c:["出力装置","入力装置","記憶装置","制御装置"],a:1,tag:"A_input",exp:{main:"キーボードは入力装置です。",choices:["表示装置","正解","保存","CPU内部"]}},
+  {q:"プリンタの役割として適切なものはどれか。",c:["入力","演算","出力","制御"],a:2,tag:"A_output",exp:{main:"プリンタは出力装置です。",choices:["入力ではない","計算しない","正解","制御しない"]}},
+  {q:"CPUに含まれる装置はどれか。",c:["記憶装置","演算装置","入力装置","補助記憶装置"],a:1,tag:"A_cpu",exp:{main:"CPUは演算装置と制御装置で構成されます。",choices:["主記憶","正解","外部","HDD等"]}},
+  {q:"1TBをGBで表した値はどれか。",c:["1000","1024","2048","512"],a:1,tag:"A_memory",exp:{main:"2進数換算で1024GBです。",choices:["10進","正解","過大","過小"]}},
+  {q:"2進数1101を10進数にするといくつか。",c:["11","12","13","14"],a:2,tag:"A_binary",exp:{main:"8+4+1で13です。",choices:["不足","誤り","正解","計算違い"]}},
+  {q:"8ビットで表現できる最大値はどれか。",c:["128","255","256","512"],a:1,tag:"A_bit",exp:{main:"2^8-1=255です。",choices:["符号付き","正解","1多い","誤り"]}},
+  {q:"OSに該当するものはどれか。",c:["Word","Excel","Windows","Chrome"],a:2,tag:"A_os",exp:{main:"WindowsはOSです。",choices:["アプリ","アプリ","正解","ブラウザ"]}},
+  {q:"アプリケーションソフトの例はどれか。",c:["Linux","macOS","CPU","表計算ソフト"],a:3,tag:"A_app",exp:{main:"利用者が使うソフトです。",choices:["OS","OS","装置","正解"]}},
+  {q:"LANの範囲として正しいものはどれか。",c:["世界","都市","建物内","国"],a:2,tag:"A_lan",exp:{main:"LANは限定範囲です。",choices:["WAN","MAN","正解","WAN"]}},
+  {q:"Web閲覧で使われるプロトコルはどれか。",c:["FTP","SMTP","HTTP","POP"],a:2,tag:"A_http",exp:{main:"Web通信はHTTPです。",choices:["転送","送信","正解","受信"]}},
+  {q:"IPアドレスの役割はどれか。",c:["利用者識別","機器識別","文書管理","暗号化"],a:1,tag:"A_ip",exp:{main:"通信機器を識別します。",choices:["ID","正解","無関係","別用途"]}},
+  {q:"ウイルス対策ソフトの目的はどれか。",c:["通信遮断","不正侵入防止","不正プログラム検出","暗号化"],a:2,tag:"A_virus",exp:{main:"マルウェア検出が目的です。",choices:["FW","FW","正解","別技術"]}},
+  {q:"個人情報を盗み取る詐欺はどれか。",c:["スパム","フィッシング","クラッキング","DOS"],a:1,tag:"A_phish",exp:{main:"偽装して情報を盗みます。",choices:["迷惑","正解","侵入","攻撃"]}},
+  {q:"安全なパスワードはどれか。",c:["1234","abcd","誕生日","英数混在"],a:3,tag:"A_pass",exp:{main:"推測困難さが重要です。",choices:["弱い","弱い","推測容易","正解"]}},
+  {q:"処理の流れを図で表したものはどれか。",c:["表","フローチャート","グラフ","一覧"],a:1,tag:"A_flow",exp:{main:"処理順を表します。",choices:["表","正解","数量","列挙"]}}
+];
+
+// === 模擬試験B（15問・固定・Aと重複なし） ===
+const examB = [
+  {q:"マウスはどの装置に分類されるか。",c:["入力装置","出力装置","制御装置","記憶装置"],a:0,tag:"B_input",exp:{main:"操作を入力します。",choices:["正解","表示","CPU","保存"]}},
+  {q:"スキャナの役割はどれか。",c:["表示","入力","演算","制御"],a:1,tag:"B_scan",exp:{main:"画像を読み取ります。",choices:["出力","正解","計算","制御"]}},
+  {q:"主記憶装置の例はどれか。",c:["HDD","SSD","RAM","DVD"],a:2,tag:"B_ram",exp:{main:"RAMは主記憶です。",choices:["補助","補助","正解","外部"]}},
+  {q:"1MBは何KBか。",c:["1000","512","1024","2048"],a:2,tag:"B_unit",exp:{main:"2進数換算です。",choices:["10進","誤り","正解","過大"]}},
+  {q:"10進数15を2進数で表すとどれか。",c:["1110","1111","1010","1100"],a:1,tag:"B_binary",exp:{main:"8+4+2+1です。",choices:["14","正解","10","12"]}},
+  {q:"OSの役割で正しいものはどれか。",c:["文書作成","資源管理","表計算","画像編集"],a:1,tag:"B_os",exp:{main:"ハード資源を管理します。",choices:["アプリ","正解","アプリ","アプリ"]}},
+  {q:"ブラウザに該当するものはどれか。",c:["Windows","Excel","Chrome","Linux"],a:2,tag:"B_browser",exp:{main:"Web閲覧用です。",choices:["OS","アプリ","正解","OS"]}},
+  {q:"電子メール送信で使うプロトコルはどれか。",c:["POP","FTP","SMTP","HTTP"],a:2,tag:"B_mail",exp:{main:"送信はSMTPです。",choices:["受信","転送","正解","Web"]}},
+  {q:"URLの役割はどれか。",c:["機器番号","住所","暗号","認証"],a:1,tag:"B_url",exp:{main:"Web上の住所です。",choices:["IP","正解","別用途","別用途"]}},
+  {q:"不正侵入を防ぐ仕組みはどれか。",c:["ウイルス","ファイアウォール","スパム","バックアップ"],a:1,tag:"B_fw",exp:{main:"通信制御で防御します。",choices:["害","正解","迷惑","保全"]}},
+  {q:"表計算で平均を求める関数はどれか。",c:["SUM","AVG","MAX","IF"],a:1,tag:"B_avg",exp:{main:"平均値を算出します。",choices:["合計","正解","最大","条件"]}},
+  {q:"セルA1を固定する記号はどれか。",c:["#","$","@","="],a:1,tag:"B_dollar",exp:{main:"$で絶対参照します。",choices:["無関係","正解","無関係","数式"]}},
+  {q:"同じ処理を繰り返す構造はどれか。",c:["順次","分岐","繰返し","停止"],a:2,tag:"B_loop",exp:{main:"ループ処理です。",choices:["直線","条件","正解","終了"]}},
+  {q:"条件により処理を変える構造はどれか。",c:["繰返し","分岐","順次","終了"],a:1,tag:"B_branch",exp:{main:"条件判断です。",choices:["loop","正解","直線","終了"]}},
+  {q:"アルゴリズムを文章で表したものはどれか。",c:["表","疑似言語","グラフ","図"],a:1,tag:"B_algo",exp:{main:"処理内容を文章化します。",choices:["表","正解","数量","図形"]}}
+];
+
+// === 模擬試験C（15問・固定・A/Bと重複なし） ===
+const examC = [
+  {q:"タブレットはどの分類に最も近いか。",c:["入力","出力","入力と出力","記憶"],a:2,tag:"C_io",exp:{main:"タッチ操作と表示を行います。",choices:["一部","一部","正解","保存"]}},
+  {q:"補助記憶装置の特徴はどれか。",c:["高速","揮発性","大容量","CPU内部"],a:2,tag:"C_storage",exp:{main:"大量保存が可能です。",choices:["主記憶","消える","正解","内部"]}},
+  {q:"SSDの特徴として正しいものはどれか。",c:["磁気式","可動部あり","高速","大音量"],a:2,tag:"C_ssd",exp:{main:"フラッシュメモリで高速です。",choices:["HDD","HDD","正解","誤り"]}},
+  {q:"1GHzは何Hzか。",c:["10^6","10^9","10^3","10^12"],a:1,tag:"C_hz",exp:{main:"Gは10^9です。",choices:["M","正解","k","T"]}},
+  {q:"文字コードの目的はどれか。",c:["暗号","文字表現","圧縮","計算"],a:1,tag:"C_code",exp:{main:"文字を数値化します。",choices:["安全","正解","容量","演算"]}},
+  {q:"基本ソフトに分類されるものはどれか。",c:["画像編集","表計算","OS","ゲーム"],a:2,tag:"C_basic",exp:{main:"OSは基本ソフトです。",choices:["アプリ","アプリ","正解","娯楽"]}},
+  {q:"クラウドの利点はどれか。",c:["端末限定","共有不可","場所を選ばない","常時オフライン"],a:2,tag:"C_cloud",exp:{main:"ネット経由で利用可能です。",choices:["制限","誤り","正解","不可能"]}},
+  {q:"HTMLの役割はどれか。",c:["装飾","構造","計算","通信"],a:1,tag:"C_html",exp:{main:"文書構造を定義します。",choices:["CSS","正解","JS","別"]}},
+  {q:"URLのhttpsのsの意味はどれか。",c:["simple","secure","system","speed"],a:1,tag:"C_https",exp:{main:"暗号化通信です。",choices:["簡易","正解","OS","速度"]}},
+  {q:"二段階認証の目的はどれか。",c:["速度向上","安全性向上","簡略化","共有"],a:1,tag:"C_2fa",exp:{main:"不正利用防止です。",choices:["性能","正解","逆","危険"]}},
+  {q:"バックアップの目的はどれか。",c:["高速化","削除","復旧","圧縮"],a:2,tag:"C_backup",exp:{main:"データ復元用です。",choices:["性能","消去","正解","容量"]}},
+  {q:"IF関数の役割はどれか。",c:["繰返","条件分岐","合計","最大"],a:1,tag:"C_if",exp:{main:"条件により結果を変えます。",choices:["loop","正解","sum","max"]}},
+  {q:"セルを自動で連続入力する機能はどれか。",c:["並べ替え","オートフィル","抽出","削除"],a:1,tag:"C_fill",exp:{main:"規則入力を行います。",choices:["sort","正解","filter","delete"]}},
+  {q:"フローチャートで判断を表す図形はどれか。",c:["長方形","ひし形","円","矢印"],a:1,tag:"C_decision",exp:{main:"条件判断を示します。",choices:["処理","正解","開始","流れ"]}},
+  {q:"アルゴリズムの正確性とは何か。",c:["速さ","必ず正解","短さ","見やすさ"],a:1,tag:"C_correct",exp:{main:"正しい結果を出します。",choices:["効率","正解","冗長","表現"]}}
+];
+
+// === ランダム問題用プール（A/B/C＋類似） ===
+const pool = [...examA, ...examB, ...examC];
+
+/* ================ 状態管理 ================= */
+let current=[],index=0,answered=false;
+let wrongTags=new Set();
+let instantMode=true;
+
+const app=document.getElementById("app");
+
+function shuffle(a){return a.sort(()=>Math.random()-0.5)}
+
+/* ================= メニュー ================= */
+function menu(){
+ app.innerHTML=`<div class="card">
+ <h2>問題選択</h2>
+ <button onclick="startExam(15)">模擬試験 A（15問）</button>
+ <button onclick="startExam(15)">模擬試験 B（15問）</button>
+ <button onclick="startExam(15)">模擬試験 C（15問）</button>
+ <button onclick="startRandom()">完全ランダム30問</button>
+ <label><input type="checkbox" checked onchange="instantMode=this.checked"> 即時採点モード</label>
+ <button onclick="startReview()">復習問題</button>
+ </div>`;
+}
+
+/* ================= 試験開始 ================= */
+function startExam(n){
+  // 模擬試験A/B/Cは「毎回独立して15問」出題
+  if(pool.length < 15){
+    alert("問題数が不足しています（15問以上必要）");
+    return;
+  }
+  current = shuffle([...pool]).slice(0, 15);
+  index = 0;
+  render();
+}
+function startRandom(){
+  // 完全ランダム試験は30問固定
+  if(pool.length < 30){
+    alert("問題数が不足しています（30問以上必要）");
+    return;
+  }
+  current = shuffle([...pool]).slice(0, 30);
+  index = 0;
+  render();
+}
+function startReview(){
+ const r=pool.filter(q=>wrongTags.has(q.tag));
+ if(!r.length){menu();return;}
+ current=shuffle(r).slice(0,15);index=0;render();
+}
+
+/* ================= 描画 ================= */
+function render(){
+ const q=current[index];answered=false;
+ let html=`<div class="card">
+ <p>問${index+1}/${current.length}</p>
+ <strong>${q.q}</strong>`;
+ q.c.forEach((c,i)=>{
+ html+=`<label class="choice" id="c${i}">
+ <input type="radio" name="c" value="${i}"> ${c}
+ </label>`;
+ });
+ html+=`<button onclick="judge()">回答する</button>`;
+ html+=`<div class="flex">`;
+ if(index>0) html+=`<button onclick="prev()">前へ</button>`;
+ if(!instantMode) html+=`<button onclick="next()">次へ</button>`;
+ html+=`</div></div>`;
+ app.innerHTML=html;
+}
+
+/* ================= 採点 ================= */
+function judge(){
+ if(answered)return;
+ const s=document.querySelector('input[name="c"]:checked');
+ if(!s)return;
+ answered=true;
+ const q=current[index];
+ const v=Number(s.value);
+ if(v!==q.a) wrongTags.add(q.tag);
+ q.c.forEach((_,i)=>{
+ const el=document.getElementById('c'+i);
+ if(i===q.a) el.classList.add('correct');
+ else if(i===v) el.classList.add('wrong');
+ });
+ if(instantMode){
+ let exp=`<div class="explain"><strong>解説</strong><br>${q.exp.main}<br><br>`;
+ exp+=q.exp.choices.map((e,i)=>`・${q.c[i]}：${e}`).join('<br>');
+ exp+=`</div>`;
+ document.querySelector('.card').insertAdjacentHTML('beforeend',exp);
+ document.querySelector('.card').insertAdjacentHTML('beforeend',`<button onclick="next()">次へ</button>`);
+ }
+}
+
+function next(){index++; if(index>=current.length){menu();} else render();}
+function prev(){index--;render();}
+
+menu();
+</script>
+</body>
+</html>
